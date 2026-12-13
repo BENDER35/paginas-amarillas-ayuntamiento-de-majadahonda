@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- Permite ejecutar la compilación net8.0 si solo está instalado .NET 10 -->
+    <RollForward>LatestMajor</RollForward>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>PaginasAmarillasAyuntamientoMajadahonda</AssemblyName>
+    <RootNamespace>PaginasAmarillasMajadahonda</RootNamespace>
+    <Title>Páginas Amarillas del Ayuntamiento de Majadahonda</Title>
+    <Description>Buscador de datos de contacto y personas de referencia del Ayuntamiento de Majadahonda (versión Windows / .NET).</Description>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+</Project>

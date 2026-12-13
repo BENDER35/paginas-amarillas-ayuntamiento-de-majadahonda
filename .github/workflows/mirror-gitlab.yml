@@ -1,0 +1,39 @@
+name: Mirror GitHub → GitLab
+
+# Espejo automático GitHub ⇄ GitLab (sentido GitHub → GitLab).
+# Además, GitLab tiene configurado un "pull mirror" nativo desde GitHub
+# (Settings → Repository → Mirroring), así que este workflow es una segunda
+# vía redundante: empujar las mismas refs es idempotente («Everything
+# up-to-date») y nunca crea bucles, porque no crea commits nuevos.
+#
+# Requiere el secreto GITLAB_TOKEN en GitHub (Settings → Secrets → Actions):
+# un Personal Access Token de GitLab con scope «api» o «write_repository».
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push a GitLab (espejo completo, incl. tags)
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          GL_USER: BENDER_5000
+          REPO: paginas-amarillas-ayuntamiento-de-majadahonda
+        run: |
+          if [ -z "$GITLAB_TOKEN" ]; then
+            echo "Falta el secreto GITLAB_TOKEN; se omite el espejo (el pull mirror nativo de GitLab sigue activo)."
+            exit 0
+          fi
+          git push --mirror "https://oauth2:${GITLAB_TOKEN}@gitlab.com/${GL_USER}/${REPO}.git"
+          echo "Espejo GitHub → GitLab completado."

@@ -1,0 +1,8 @@
+linux-java/out/
+linux-java/*.jar
+windows-dotnet/bin/
+windows-dotnet/obj/
+windows-dotnet/publish/
+*.class
+release/
+*.tmp

@@ -1,0 +1,40 @@
+# Espejo automático GitLab → GitHub + verificación de compilación.
+#
+# Sentido GitLab → GitHub: este pipeline empuja todas las refs a GitHub.
+# Es idempotente (si GitHub ya tiene ese commit, push dice
+# «Everything up-to-date») y no crea bucles porque nunca crea commits.
+#
+# Requiere la variable de CI enmascarada GITHUB_MIRROR_TOKEN en GitLab
+# (Settings → CI/CD → Variables): un token de GitHub con scope «repo».
+# El sentido contrario (GitHub → GitLab) lo cubren el pull mirror nativo
+# de GitLab y el workflow .github/workflows/mirror-gitlab.yml.
+
+stages:
+  - comprobar
+  - espejo
+
+comprobar-java:
+  stage: comprobar
+  image: eclipse-temurin:17-jre
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+  script:
+    - ./linux-java/build.sh
+    - java -jar linux-java/PaginasAmarillasAyuntamientoMajadahonda.jar --buscar alcaldesa
+
+espejo-a-github:
+  stage: espejo
+  image: alpine/git:latest
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+  script:
+    - |
+      if [ -z "${GITHUB_MIRROR_TOKEN:-}" ]; then
+        echo "Falta la variable GITHUB_MIRROR_TOKEN; se omite el espejo (el pull mirror GitHub→GitLab sigue activo)."
+        exit 0
+      fi
+      git config user.name "gitlab-mirror"
+      git config user.email "gitlab-mirror@users.noreply.gitlab.com"
+      REMOTO="https://BENDER35:${GITHUB_MIRROR_TOKEN}@github.com/BENDER35/paginas-amarillas-ayuntamiento-de-majadahonda.git"
+      git push --mirror "$REMOTO"
+      echo "Espejo GitLab → GitHub completado."
