@@ -33,3 +33,4 @@ Verificado en diciembre de 2026 con commits de prueba en cada dirección:
 un commit creado en GitHub se replicó en GitLab (workflow de GitHub), y un commit
 creado en GitLab se replicó en GitHub (push mirror nativo + pipeline).
 Ambos repositorios quedan con el mismo SHA en `main`.
+- Prueba GitLab → GitHub ejecutada: commit creado en GitLab y replicado en GitHub.
