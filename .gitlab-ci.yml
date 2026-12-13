@@ -15,7 +15,10 @@ stages:
 
 comprobar-java:
   stage: comprobar
-  image: eclipse-temurin:17-jre
+  # JDK (con javac), no JRE; allow_failure para que una cuota/error de esta
+  # comprobación nunca bloquee el job de espejo del stage siguiente.
+  image: eclipse-temurin:17-jdk
+  allow_failure: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push"
   script:

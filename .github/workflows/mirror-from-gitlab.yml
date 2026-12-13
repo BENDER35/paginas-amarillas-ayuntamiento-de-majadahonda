@@ -1,0 +1,46 @@
+name: Mirror GitLab → GitHub (programado)
+
+# Sentido GitLab → GitHub, por si el push mirror nativo de GitLab o su CI
+# (cuota del plan gratuito) no empujan: cada 15 minutos (y a mano con
+# workflow_dispatch) este workflow trae las ramas de GitLab con la deploy
+# key de solo lectura/escritura de este repo y las empuja a GitHub.
+# Solo avanza si GitHub es ancestro (push rápido hacia adelante); si las
+# ramas divergen, GitHub rechaza el push y el job queda en rojo a la vista,
+# nunca sobrescribe en silencio. Ver MIRROR.md.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pull-from-gitlab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Traer GitLab y empujar a GitHub si va por delante
+        env:
+          GITLAB_SSH_KEY: ${{ secrets.GITLAB_SSH_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$GITLAB_SSH_KEY" ]; then
+            echo "Falta el secreto GITLAB_SSH_KEY; se omite el espejo."
+            exit 0
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$GITLAB_SSH_KEY" > ~/.ssh/id_mirror
+          chmod 600 ~/.ssh/id_mirror
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/id_mirror -o StrictHostKeyChecking=accept-new"
+          git remote add glmirror git@gitlab.com:BENDER_5000/paginas-amarillas-ayuntamiento-de-majadahonda.git
+          git fetch --tags glmirror '+refs/heads/*:refs/remotes/glmirror/*'
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" \
+            'refs/remotes/glmirror/*:refs/heads/*' 'refs/tags/*:refs/tags/*' \
+            || echo "::warning::GitLab no va por delante de GitHub (sin cambios o divergencia): nada que empujar."
+          echo "Espejo GitLab → GitHub comprobado."

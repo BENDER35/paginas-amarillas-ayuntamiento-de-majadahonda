@@ -15,7 +15,12 @@
    (Settings → Repository → Mirroring, `remote_mirrors` id 4187044)
    que empuja cada cambio de GitLab a GitHub.
 3. **GitLab → GitHub (respaldo CI):** job `espejo-a-github` de `.gitlab-ci.yml`
-   que también hace `git push --mirror` a GitHub en cada pipeline.
+   que también empuja ramas+tags a GitHub en cada pipeline (en el plan
+   gratuito los pipelines pueden fallar por cuota `ci_quota_exceeded`; el
+   mecanismo 2 no depende de la CI y sí funciona).
+4. **GitLab → GitHub (respaldo programado):** workflow
+   `.github/workflows/mirror-from-gitlab.yml`, cada 15 minutos y manual,
+   que trae GitLab y empuja a GitHub solo si GitLab va por delante.
 
 El espejo nunca crea commits, solo copia refs: si el destino ya tiene el commit,
 el push responde «Everything up-to-date», por lo que **no puede entrar en bucle**
