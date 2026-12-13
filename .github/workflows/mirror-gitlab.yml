@@ -39,5 +39,8 @@ jobs:
           printf '%s\n' "$GITLAB_SSH_KEY" > ~/.ssh/id_mirror
           chmod 600 ~/.ssh/id_mirror
           export GIT_SSH_COMMAND="ssh -i ~/.ssh/id_mirror -o StrictHostKeyChecking=accept-new"
-          git push --mirror git@gitlab.com:BENDER_5000/paginas-amarillas-ayuntamiento-de-majadahonda.git
+          # Ramas + tags (equivalente a --mirror sin las refs remotes del checkout,
+          # que GitLab rechaza como «hidden ref»)
+          git push git@gitlab.com:BENDER_5000/paginas-amarillas-ayuntamiento-de-majadahonda.git \
+            'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
           echo "Espejo GitHub → GitLab completado."

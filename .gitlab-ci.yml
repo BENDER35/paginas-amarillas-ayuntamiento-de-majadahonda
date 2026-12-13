@@ -36,5 +36,6 @@ espejo-a-github:
       git config user.name "gitlab-mirror"
       git config user.email "gitlab-mirror@users.noreply.gitlab.com"
       REMOTO="https://BENDER35:${GITHUB_MIRROR_TOKEN}@github.com/BENDER35/paginas-amarillas-ayuntamiento-de-majadahonda.git"
-      git push --mirror "$REMOTO"
+      # Ramas + tags (equivalente a --mirror sin las refs remotes del checkout)
+      git push "$REMOTO" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
       echo "Espejo GitLab → GitHub completado."
