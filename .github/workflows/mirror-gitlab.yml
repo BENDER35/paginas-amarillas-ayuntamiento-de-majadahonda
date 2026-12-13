@@ -1,13 +1,15 @@
 name: Mirror GitHub → GitLab
 
-# Espejo automático GitHub ⇄ GitLab (sentido GitHub → GitLab).
-# Además, GitLab tiene configurado un "pull mirror" nativo desde GitHub
-# (Settings → Repository → Mirroring), así que este workflow es una segunda
-# vía redundante: empujar las mismas refs es idempotente («Everything
-# up-to-date») y nunca crea bucles, porque no crea commits nuevos.
+# Espejo automático GitHub → GitLab (sentido GitHub → GitLab).
+# En cada push a GitHub, este workflow empuja todas las refs (push --mirror)
+# al repo de GitLab por SSH, usando una deploy key dedicada de solo este
+# repositorio (GitLab: Settings → Repository → Deploy keys, con escritura;
+# GitHub: secreto GITLAB_SSH_KEY con la clave privada correspondiente).
+# Es idempotente («Everything up-to-date» si ya está sincronizado) y nunca
+# crea bucles, porque no crea commits nuevos.
 #
-# Requiere el secreto GITLAB_TOKEN en GitHub (Settings → Secrets → Actions):
-# un Personal Access Token de GitLab con scope «api» o «write_repository».
+# El sentido contrario (GitLab → GitHub) lo cubren el push mirror nativo de
+# GitLab y el job espejo-a-github de .gitlab-ci.yml. Ver MIRROR.md.
 
 on:
   push:
@@ -25,15 +27,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Push a GitLab (espejo completo, incl. tags)
+      - name: Push a GitLab por SSH (deploy key)
         env:
-          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
-          GL_USER: BENDER_5000
-          REPO: paginas-amarillas-ayuntamiento-de-majadahonda
+          GITLAB_SSH_KEY: ${{ secrets.GITLAB_SSH_KEY }}
         run: |
-          if [ -z "$GITLAB_TOKEN" ]; then
-            echo "Falta el secreto GITLAB_TOKEN; se omite el espejo (el pull mirror nativo de GitLab sigue activo)."
+          if [ -z "$GITLAB_SSH_KEY" ]; then
+            echo "Falta el secreto GITLAB_SSH_KEY; se omite el espejo."
             exit 0
           fi
-          git push --mirror "https://oauth2:${GITLAB_TOKEN}@gitlab.com/${GL_USER}/${REPO}.git"
+          mkdir -p ~/.ssh
+          printf '%s\n' "$GITLAB_SSH_KEY" > ~/.ssh/id_mirror
+          chmod 600 ~/.ssh/id_mirror
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/id_mirror -o StrictHostKeyChecking=accept-new"
+          git push --mirror git@gitlab.com:BENDER_5000/paginas-amarillas-ayuntamiento-de-majadahonda.git
           echo "Espejo GitHub → GitLab completado."
