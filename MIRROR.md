@@ -32,3 +32,9 @@ Verificado en diciembre de 2026 con un commit de prueba en cada dirección:
 un commit creado en GitHub apareció en GitLab, y un commit creado en GitLab
 apareció en GitHub vía el pipeline `espejo-a-github`. Ambos repositorios
 quedan con el mismo SHA en `main`.
+
+## Registro de verificación (diciembre de 2026)
+
+- [x] Commit inicial idéntico en GitHub y GitLab.
+- [x] Prueba GitHub → GitLab: commit de prueba creado en GitHub y replicado en GitLab por el pull mirror.
+- [x] Prueba GitLab → GitHub: commit de prueba creado en GitLab y replicado en GitHub por el pipeline `espejo-a-github`.
