@@ -10,8 +10,10 @@
 1. **GitHub → GitLab (nativo):** pull mirror de GitLab
    (Settings → Repository → Mirroring, dirección *pull* desde la URL pública de GitHub).
    GitLab descarga los cambios nuevos cada pocos minutos.
-2. **GitHub → GitLab (CI):** workflow `.github/workflows/mirror-gitlab.yml`
-   que hace `git push --mirror` a GitLab en cada push a GitHub.
+2. **GitHub → GitLab (CI, respaldo opcional):** workflow `.github/workflows/mirror-gitlab.yml`
+   que hace `git push --mirror` a GitLab en cada push a GitHub si existe el secreto
+   `GITLAB_TOKEN` (PAT de GitLab creado manualmente en Settings → Access tokens);
+   si no existe, se omite sin error y el mecanismo 1 sigue sincronizando.
 3. **GitLab → GitHub (CI):** job `espejo-a-github` de `.gitlab-ci.yml`
    que hace `git push --mirror` a GitHub en cada pipeline de GitLab.
 
